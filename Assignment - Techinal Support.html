@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>YAY! It's BOGO — Product Widget</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #fff7f8;
+            --card: #ffffff;
+            --accent: #ff6f86;
+            --accent-2: #ff8fa3;
+            --muted: #9b9b9b;
+            --shadow: 0 8px 20px rgba(240, 80, 120, 0.12);
+            --radius: 14px;
+            --radius-sm: 8px;
+            --price-font: 700 18px/1 'Inter', system-ui;
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html,
+        body {
+            height: 100%
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+            background: linear-gradient(180deg, #fff 0%, #fff7f8 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 36px;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .widget {
+            width: 360px;
+            background: var(--card);
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            padding: 22px;
+            position: relative;
+            border: 1px solid rgba(0, 0, 0, 0.03);
+        }
+
+        .title {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .title::before,
+        .title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(to right, transparent, #e0e0e0, #e0e0e0);
+        }
+
+        .title::after {
+            background: linear-gradient(to left, transparent, #e0e0e0, #e0e0e0);
+        }
+
+        .ribbon {
+            font-weight: 700;
+            color: #ff6b9d;
+            background: transparent;
+            border-radius: 0;
+            padding: 0 12px;
+            border: none;
+            font-size: 22px;
+            white-space: nowrap;
+            letter-spacing: 0.5px;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px
+        }
+
+        .plan {
+            display: flex;
+            flex-direction: column;
+            padding: 16px;
+            border: 2px solid #ddd;
+            transition: all .18s ease;
+            background: #fff;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .plan-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .plan input[type="radio"] {
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            border: 2px solid #ddd;
+            display: inline-block;
+            margin-right: 12px;
+            vertical-align: middle;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .plan input[type="radio"]:checked {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(255, 111, 134, 0.08);
+        }
+
+        .plan input[type="radio"]:checked::after {
+            content: '';
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: var(--accent);
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .plan .left {
+            display: flex;
+            align-items: center
+        }
+
+        .plan .label {
+            font-weight: 600
+        }
+
+        .plan .sub {
+            font-size: 12px;
+            color: var(--muted)
+        }
+
+        .plan .price {
+            font: var(--price-font);
+            color: #222
+        }
+
+        .plan .old {
+            font-size: 12px;
+            color: var(--muted);
+            text-decoration: line-through;
+            margin-left: 8px;
+            white-space: nowrap;
+        }
+
+        .plan.selected {
+            border-color: rgb(255, 111, 135);
+            box-shadow: 0 6px 18px rgba(255, 111, 134, 0.06);
+            background: rgb(255 111 135 / 14%);
+        }
+
+        .popular-badge {
+            position: absolute;
+            right: 10px;
+            top: 0px;
+            background: var(--accent);
+            color: #fff;
+            padding: 2px 6px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .plan-body {
+            margin-top: 12px;
+            padding: 12px;
+            background: rgb(255 111 135 / 0%);
+            display: none;
+        }
+
+        .plan.open .plan-body {
+            display: block;
+        }
+
+        .row {
+            display: flex;
+            gap: 8px;
+            align-items: center
+        }
+
+        .select,
+        .small-select {
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: 1px solid rgba(0, 0, 0, 0.06);
+            background: #fff;
+            font-size: 13px;
+            outline: none;
+            min-width: 88px;
+            cursor: pointer;
+        }
+
+        .small-select {
+            min-width: 60px
+        }
+
+        .muted {
+            color: var(--muted);
+            font-size: 12px
+        }
+
+        .summary {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 8px;
+            margin-top: 14px;
+        }
+
+        .delivery {
+            color: var(--accent);
+            font-weight: 600
+        }
+
+        .total {
+            font-weight: 700
+        }
+
+        .add {
+            margin-top: 12px;
+            background: var(--accent);
+            color: #fff;
+            padding: 12px;
+            border-radius: 12px;
+            border: none;
+            width: 100%;
+            font-weight: 700;
+            font-size: 15px;
+            cursor: pointer;
+            box-shadow: 0 8px 18px rgba(255, 111, 134, 0.14);
+            transition: all .2s ease;
+        }
+
+        .add:hover {
+            background: #ff5a75;
+            transform: translateY(-1px);
+            box-shadow: 0 10px 22px rgba(255, 111, 134, 0.18);
+        }
+
+        .powered {
+            font-size: 12px;
+            color: #cfcfcf;
+            text-align: right;
+            margin-top: 8px
+        }
+
+        .plan .meta {
+            display: flex;
+            flex-direction: column
+        }
+
+        .plan .price-wrap {
+            align-items: center
+        }
+
+        @media (max-width:420px) {
+            .widget {
+                width: 92vw;
+                padding: 18px;
+                border-radius: 16px
+            }
+
+            .plan-header {
+                flex-wrap: wrap
+            }
+
+            .price-wrap {
+                margin-top: 8px;
+                width: 100%;
+                justify-content: flex-end
+            }
+
+            .popular-badge {
+                right: 12px;
+                top: 6px;
+                font-size: 10px;
+                padding: 2px 5px
+            }
+        }
+
+        @media (max-width:360px) {
+            .widget {
+                padding: 14px
+            }
+
+            .plan {
+                padding: 12px
+            }
+
+            .select {
+                min-width: 70px;
+                font-size: 12px;
+                padding: 6px 8px
+            }
+
+            .row {
+                gap: 6px
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="widget" id="widget">
+        <div class="title">
+            <div class="ribbon">YAY! It's BOGO</div>
+        </div>
+
+        <form id="plans">
+            <div class="options">
+                <!-- 1 Unit -->
+                <label class="plan" data-plan="1" data-price="10">
+                    <div class="plan-header">
+                        <div class="left">
+                            <input type="radio" name="plan" value="1">
+                            <div class="meta">
+                                <div class="label">1 Unit</div>
+                                <div class="sub">Standard Price</div>
+                            </div>
+                        </div>
+                        <div class="price-wrap">
+                            <div class="price">$10.00 USD</div>
+                            <div class="old">$24.00 USD</div>
+                        </div>
+                    </div>
+
+                    <div class="plan-body">
+                        <div class="row">
+                            <div style="flex:1">
+                                <label class="muted" style="display:block;margin-bottom:6px">Size</label>
+                                <select class="select">
+                                    <option>S</option>
+                                    <option>M</option>
+                                    <option>L</option>
+                                </select>
+                            </div>
+                            <div style="flex:1">
+                                <label class="muted" style="display:block;margin-bottom:6px">Colour</label>
+                                <select class="select">
+                                    <option>Black</option>
+                                    <option>White</option>
+                                    <option>Red</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </label>
+
+                <!-- 2 Unit (Most popular) -->
+                <label class="plan selected open" data-plan="2" data-price="18">
+                    <div class="popular-badge">MOST POPULAR</div>
+                    <div class="plan-header">
+                        <div class="left">
+                            <input type="radio" name="plan" value="2" checked>
+                            <div class="meta">
+                                <div class="label">2 Unit</div>
+                                <div class="sub">20% Off</div>
+                            </div>
+                        </div>
+                        <div class="price-wrap">
+                            <div class="price">$18.00 USD</div>
+                            <div class="old">$24.00 USD</div>
+                        </div>
+                    </div>
+
+                    <div class="plan-body">
+                        <div class="row" style="margin-bottom:10px">
+                            <div style="flex:1">
+                                <label class="muted" style="display:block;margin-bottom:6px">#1</label>
+                                <select class="select">
+                                    <option>S</option>
+                                    <option>M</option>
+                                    <option>L</option>
+                                </select>
+                            </div>
+                            <div style="flex:1">
+                                <label class="muted" style="display:block;margin-bottom:6px">Size</label>
+                                <select class="select">
+                                    <option>Black</option>
+                                    <option>White</option>
+                                    <option>Red</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div style="flex:1">
+                                <label class="muted" style="display:block;margin-bottom:6px">#2</label>
+                                <select class="select">
+                                    <option>S</option>
+                                    <option>M</option>
+                                    <option>L</option>
+                                </select>
+                            </div>
+                            <div style="flex:1">
+                                <label class="muted" style="display:block;margin-bottom:6px">Colour</label>
+                                <select class="select">
+                                    <option>Colour</option>
+                                    <option>Black</option>
+                                    <option>White</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </label>
+
+                <!-- 3 Unit -->
+                <label class="plan" data-plan="3" data-price="24">
+                    <div class="plan-header">
+                        <div class="left">
+                            <input type="radio" name="plan" value="3">
+                            <div class="meta">
+                                <div class="label">3 Unit</div>
+                                <div class="sub">30% Off</div>
+                            </div>
+                        </div>
+                        <div class="price-wrap">
+                            <div class="price">$24.00 USD</div>
+                            <div class="old">$34.00 USD</div>
+                        </div>
+                    </div>
+
+                    <div class="plan-body">
+                        <div class="row" style="margin-bottom:10px">
+                            <div style="flex:1">
+                                <label class="muted" style="display:block;margin-bottom:6px">#1</label>
+                                <select class="select">
+                                    <option>S</option>
+                                    <option>M</option>
+                                    <option>L</option>
+                                </select>
+                            </div>
+                            <div style="flex:1">
+                                <label class="muted" style="display:block;margin-bottom:6px">Size</label>
+                                <select class="select">
+                                    <option>Black</option>
+                                    <option>White</option>
+                                    <option>Red</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row" style="margin-bottom:10px">
+                            <div style="flex:1">
+                                <label class="muted" style="display:block;margin-bottom:6px">#2</label>
+                                <select class="select">
+                                    <option>S</option>
+                                    <option>M</option>
+                                    <option>L</option>
+                                </select>
+                            </div>
+                            <div style="flex:1">
+                                <label class="muted" style="display:block;margin-bottom:6px">Colour</label>
+                                <select class="select">
+                                    <option>Black</option>
+                                    <option>White</option>
+                                    <option>Red</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div style="flex:1">
+                                <label class="muted" style="display:block;margin-bottom:6px">#3</label>
+                                <select class="select">
+                                    <option>S</option>
+                                    <option>M</option>
+                                    <option>L</option>
+                                </select>
+                            </div>
+                            <div style="flex:1">
+                                <label class="muted" style="display:block;margin-bottom:6px">Colour</label>
+                                <select class="select">
+                                    <option>Black</option>
+                                    <option>White</option>
+                                    <option>Red</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </label>
+
+            </div>
+        </form>
+
+        <div class="summary">
+            <div class="delivery">Free Delivery</div>
+            <div class="total">Total : <span id="total">$18.00 USD</span></div>
+        </div>
+
+        <button class="add" id="addBtn">+ Add to Cart</button>
+        <div class="powered">@ Powered by Pumper</div>
+    </div>
+
+    <script>
+        const plans = document.querySelectorAll('.plan');
+        const totalSpan = document.getElementById('total');
+        const addBtn = document.getElementById('addBtn');
+
+        plans.forEach(plan => {
+            plan.addEventListener('click', function (e) {
+                if (e.target.tagName === 'SELECT' || e.target.tagName === 'OPTION') {
+                    return;
+                }
+
+                plans.forEach(p => {
+                    p.classList.remove('open');
+                    p.classList.remove('selected');
+                });
+
+                this.classList.add('open');
+                this.classList.add('selected');
+
+                const radio = this.querySelector('input[type="radio"]');
+                radio.checked = true;
+
+                const price = this.getAttribute('data-price');
+                totalSpan.textContent = `$${price}.00 USD`;
+            });
+        });
+
+        addBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            const selectedPlan = document.querySelector('input[name="plan"]:checked');
+            if (selectedPlan) {
+                const planValue = selectedPlan.value;
+                alert(`Adding ${planValue} unit(s) to cart!`);
+            }
+        });
+    </script>
+</body>
+
+</html>
